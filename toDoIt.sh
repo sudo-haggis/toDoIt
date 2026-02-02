@@ -8,8 +8,10 @@ MAX_DEPTH=5
 CONTEXT_LINES=0
 DEEP_SEARCH=false
 PRIORITY_SEARCH=false
+DEFAULT_PRIORTY=3
 PRIORITY_LEVEL=10
 SEARCHABLE_EXTENSIONS=("txt" "js" "ts" "tsx" "jsx" "md" "py" "css" "html" "php" "sh" "bash" "c" "cpp" "h" "go" "rs" "java" "rb" "yml" "yaml" "json" "xml")
+
 
 # Colors for output
 BLUE='\033[0;34m'
@@ -159,6 +161,16 @@ search_file() {
     while IFS= read -r line; do
         line_num=$(echo "$line" | cut -d: -f1)
         line_content=$(echo "$line" | cut -d: -f2-)
+
+        if [[ "$line_content" =~ :TODO-([0-9]+) ]]; then
+            todo_priority="${BASH_REMATCH[1]}" # get priority number
+        else 
+            todo_priority=$DEFAULT_PRIORTY
+        fi
+
+        if [ "$todo_priority" -gt "$PRIORITY_LEVEL" ]; then
+            continue #skip with to big a number foir priority search
+        fi
 
         # Show file header only if TODOs are found
         if [ "$file_header_shown" = false ]; then

@@ -1,6 +1,7 @@
 # toDoIt
 
 A simple, lightweight bash tool to find all `:TODO` comments in your project.
+A new update is to only show priority based todo ':TODO-3' is defualt level
 
 ## Features
 
@@ -22,6 +23,19 @@ chmod +x toDoIt.sh
 ### Basic search
 ```bash
 ./toDoIt.sh
+```
+
+### Priority seearching
+```bash
+./toDoIt.sh -p 2 # only show show the top 2 most priority tasks
+```
+```
+#TEST for priority
+# :TODO-2 this is is a test to show a high priority level  
+```
+```
+#TEST for priority
+# :TODO-6 this is is a test to show a lwo priority level  
 ```
 
 ### Show context lines after each TODO

@@ -7,6 +7,8 @@
 MAX_DEPTH=5
 CONTEXT_LINES=0
 DEEP_SEARCH=false
+PRIORITY_SEARCH=false
+PRIORITY_LEVEL=10
 SEARCHABLE_EXTENSIONS=("txt" "js" "ts" "tsx" "jsx" "md" "py" "css" "html" "php" "sh" "bash" "c" "cpp" "h" "go" "rs" "java" "rb" "yml" "yaml" "json" "xml")
 
 # Colors for output
@@ -40,8 +42,16 @@ EOF
 
 # Parse command line arguments
 parse_args() {
-    while getopts "L:dh" opt; do
+    while getopts "p:L:dh" opt; do
         case $opt in
+            p) 
+                PRIORITY_LEVEL="$OPTARG"
+                if ! [[ "$PRIORITY_LEVEL" =~ ^[0-9]+$ ]]; then
+                    echo "Priority requires a maximum priority to cut off"
+                    exit 1
+                fi
+                PRIORITY_SEARCH=true
+                ;;
             L)
                 CONTEXT_LINES="$OPTARG"
                 if ! [[ "$CONTEXT_LINES" =~ ^[0-9]+$ ]]; then
@@ -217,18 +227,27 @@ main() {
     # Load ignore patterns into global variable
     IGNORE_PATTERNS=$(load_ignore_patterns)
 
+
+
+    echo -e "\n${BLUE}========================================${NC}"
+    
     echo -e "${GREEN}Searching for TODO items...${NC}"
+
+    if [ "$PRIORITY_SEARCH" = true ]; then
+        echo -e "${YELLOW}Priority seach enabled : ${BLUE}Level ${PRIORITY_LEVEL}${NC}"
+    fi
 
     if [ "$DEEP_SEARCH" = true ]; then
         echo -e "${YELLOW}Deep search enabled (no depth limit)${NC}"
     else
-        echo -e "${YELLOW}Search depth: ${MAX_DEPTH} levels${NC}"
+        echo -e "${YELLOW}Search depth: ${BLUE}${MAX_DEPTH} levels${NC}"
     fi
 
     if [ "$CONTEXT_LINES" -gt 0 ]; then
         echo -e "${YELLOW}Showing ${CONTEXT_LINES} context lines${NC}"
     fi
 
+    echo -e "\n${BLUE}========================================${NC}"
     # Start search from current directory
     search_directory "." 0
 

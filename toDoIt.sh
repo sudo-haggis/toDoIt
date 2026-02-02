@@ -259,7 +259,7 @@ main() {
         echo -e "${YELLOW}Showing ${CONTEXT_LINES} context lines${NC}"
     fi
 
-    echo -e "\n${BLUE}========================================${NC}"
+    echo -e "${BLUE}========================================${NC}"
     # Start search from current directory
     search_directory "." 0
 

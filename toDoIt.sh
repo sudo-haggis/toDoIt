@@ -242,7 +242,8 @@ main() {
 
 
     echo -e "\n${BLUE}========================================${NC}"
-    
+    #this is a cool way to print last few layers of curent dir, with auto feild splitter
+    echo -e "${GREEN}Working dir : $(pwd | awk -F / '{print $(NF-2)"/"$(NF-1)"/"$(NF)}')${NC}" 
     echo -e "${GREEN}Searching for TODO items...${NC}"
 
     if [ "$PRIORITY_SEARCH" = true ]; then

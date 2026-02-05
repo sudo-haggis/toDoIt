@@ -2,6 +2,8 @@
 
 # toDoIt - A simple TODO finder for your projects
 # Searches for :TODO comments in your codebase
+# :TODO update search term for documentation
+# :TODO-6 maybe we should search git commit messages, most will be commiting todo notes from the files, but could be a worthwhile list? 
 
 # Default configuration
 MAX_DEPTH=5
@@ -163,6 +165,7 @@ search_file() {
         line_content=$(echo "$line" | cut -d: -f2-)
         
         # BASH_REMATCH gets array output from prevous regex, magical! 
+        # :TODO-3 update search term here
         if [[ "$line_content" =~ :TODO-([0-9]+) ]]; then
             todo_priority="${BASH_REMATCH[1]}" # get priority number
         else 
@@ -195,6 +198,7 @@ search_file() {
         echo ""
         TODO_COUNT=$((TODO_COUNT + 1))
         todo_found=true
+        # :TODO-3 udpate search term here 
     done < <(grep -in ":TODO" "$file" 2>/dev/null || true)
 
     return 0

@@ -161,7 +161,8 @@ search_file() {
     while IFS= read -r line; do
         line_num=$(echo "$line" | cut -d: -f1)
         line_content=$(echo "$line" | cut -d: -f2-)
-
+        
+        # BASH_REMATCH gets array output from prevous regex, magical! 
         if [[ "$line_content" =~ :TODO-([0-9]+) ]]; then
             todo_priority="${BASH_REMATCH[1]}" # get priority number
         else 

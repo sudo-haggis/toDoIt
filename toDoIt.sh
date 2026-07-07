@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # toDoIt - A simple TODO finder for your projects
-# Searches for :TODO comments in your codebase
+# Searches for :TODO-N (legacy) and TODO-N: (noteIt) style markers in your codebase
+# :TODO-6 maybe we should search git commit messages, most will be commiting todo notes from the files, but could be a worthwhile list?
 
 # Default configuration
 MAX_DEPTH=5
@@ -24,7 +25,7 @@ show_help() {
     cat << EOF
 Usage: toDoIt.sh [OPTIONS]
 
-A simple tool to find all :TODO items in your project.
+A simple tool to find all :TODO-N and TODO-N: items in your project.
 
 OPTIONS:
     -L <number>    Show <number> lines after each TODO for context
@@ -162,10 +163,13 @@ search_file() {
         line_num=$(echo "$line" | cut -d: -f1)
         line_content=$(echo "$line" | cut -d: -f2-)
         
-        # BASH_REMATCH gets array output from prevous regex, magical! 
+        # BASH_REMATCH gets array output from prevous regex, magical!
+        # Supports both :TODO-3 (legacy) and TODO-3: (noteIt convention)
         if [[ "$line_content" =~ :TODO-([0-9]+) ]]; then
             todo_priority="${BASH_REMATCH[1]}" # get priority number
-        else 
+        elif [[ "$line_content" =~ TODO-([0-9]+): ]]; then
+            todo_priority="${BASH_REMATCH[1]}" # get priority number, colon-suffixed form
+        else
             todo_priority=$DEFAULT_PRIORTY
         fi
 
@@ -195,7 +199,7 @@ search_file() {
         echo ""
         TODO_COUNT=$((TODO_COUNT + 1))
         todo_found=true
-    done < <(grep -in ":TODO" "$file" 2>/dev/null || true)
+    done < <(grep -inE ':TODO(-[0-9]+)?|TODO(-[0-9]+)?:' "$file" 2>/dev/null || true)
 
     return 0
 }

@@ -37,6 +37,7 @@ chmod +x toDoIt.sh
 #TEST for priority
 # :TODO-6 this is is a test to show a lwo priority level  
 ```
+# :TODO update search term inREAD me multiple times
 
 ### Show context lines after each TODO
 ```bash
@@ -104,7 +105,7 @@ txt, js, ts, tsx, jsx, md, py, css, html, php, sh, bash, c, cpp, h, go, rs, java
 
 ## TODO Format
 
-Mark your todos with `:TODO` anywhere in your code:
+Mark your todos with `:TODO` anywhere in your code (legacy, colon-prefixed):
 
 ```javascript
 // :TODO implement feature X
@@ -118,6 +119,18 @@ function myFunction() {
 def process_data():
     pass
 ```
+
+Colon-suffixed markers are also supported, e.g. for projects (like noteIt)
+that use `TODO-N:` as their convention:
+
+```markdown
+TODO-1: highest priority item
+TODO-3: lower priority item
+TODO: unranked, defaults to priority 3
+```
+
+Both styles can be mixed in the same project — priority is read from
+whichever form is present on the line (`:TODO-N` or `TODO-N:`).
 
 ## Flags & Options
 

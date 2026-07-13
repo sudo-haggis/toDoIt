@@ -132,6 +132,24 @@ TODO: unranked, defaults to priority 3
 Both styles can be mixed in the same project — priority is read from
 whichever form is present on the line (`:TODO-N` or `TODO-N:`).
 
+### Checkbox-prefixed markers (completion state)
+
+Colon-suffixed markers can also be written as a GFM checkbox, with the marker
+as the checkbox's leading content:
+
+```markdown
+- [ ] TODO-2: not done yet, still reported
+- [x] TODO-1: done — ticking the box retires this from future scans
+```
+
+Ticking the checkbox (`[x]` or `[X]`) means "resolved" — toDoIt stops
+reporting that line entirely. This only applies to the checkbox's own line;
+a `TODO-N:` marker inside plain prose or another task's description (not
+leading its own checkbox/line) is never matched at all, ticked or not.
+
+Bare markers (no checkbox) keep working exactly as before — there's no
+completion state for those, resolving one means deleting the line.
+
 ## Flags & Options
 
 | Flag | Description |

@@ -155,6 +155,7 @@ search_file() {
     local file="$1"
     local line_num
     local line_content
+    local checkbox_state
     local todo_found=false
     local file_header_shown=false
 
@@ -162,15 +163,38 @@ search_file() {
     while IFS= read -r line; do
         line_num=$(echo "$line" | cut -d: -f1)
         line_content=$(echo "$line" | cut -d: -f2-)
-        
+
         # BASH_REMATCH gets array output from prevous regex, magical!
-        # Supports both :TODO-3 (legacy) and TODO-3: (noteIt convention)
+        # Branch 1: legacy :TODO-N, matches anywhere in the line (unchanged)
         if [[ "$line_content" =~ :TODO-([0-9]+) ]]; then
             todo_priority="${BASH_REMATCH[1]}" # get priority number
-        elif [[ "$line_content" =~ TODO-([0-9]+): ]]; then
-            todo_priority="${BASH_REMATCH[1]}" # get priority number, colon-suffixed form
-        else
+
+        # Branch 2: checkbox-prefixed - [ ]/[x]/[X]/[anything] TODO(-N): ...
+        # TODO must be the leading token right after ']' (whitespace only between).
+        # Capture ANY char in the brackets (fail-open) so an unrecognized state
+        # (e.g. GFM's [~] for in-progress) still gets reported, not silently
+        # dropped - only a literal x/X means "ticked, resolved, skip".
+        elif [[ "$line_content" =~ ^[[:space:]]*-[[:space:]]*\[([^]])\][[:space:]]*TODO(-([0-9]+))?: ]]; then
+            checkbox_state="${BASH_REMATCH[1]}"
+            if [[ "$checkbox_state" == "x" || "$checkbox_state" == "X" ]]; then
+                continue # ticked = resolved, skip before any output bookkeeping
+            fi
+            todo_priority="${BASH_REMATCH[3]:-$DEFAULT_PRIORTY}"
+
+        # Branch 3: bare TODO-N: (noteIt convention), backward compatible -
+        # TODO must lead the line, optionally after a plain "-" bullet with no
+        # checkbox brackets
+        elif [[ "$line_content" =~ ^[[:space:]]*(-[[:space:]]*)?TODO(-([0-9]+))?: ]]; then
+            todo_priority="${BASH_REMATCH[3]:-$DEFAULT_PRIORTY}"
+
+        # Branch 4: legacy :TODO (unranked), matches anywhere in the line (unchanged)
+        elif [[ "$line_content" =~ :TODO ]]; then
             todo_priority=$DEFAULT_PRIORTY
+
+        # Branch 5: grep prefilter matched but this isn't a real leading-token
+        # marker (mid-sentence mention, backtick-quoted doc reference, etc.) - reject
+        else
+            continue
         fi
 
         if [ "$todo_priority" -gt "$PRIORITY_LEVEL" ]; then
